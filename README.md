@@ -12,7 +12,7 @@ a simple mod menu i made for myteardrop (LAUNCH IT USING https://notmyownteardro
 * Needs never drop
 ## Unlocks
 * All costumes
-* All achivements
+* All achievements
 * Fill fridge with selected item
 ## Minigames
 * God mode
