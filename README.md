@@ -1,3 +1,7 @@
+>[!WARNING]
+>this project is NOT affiliated with the myteardrop team
+
+
 # MyTeardrop Mod Menu
 a simple mod menu i made for myteardrop (LAUNCH IT USING https://notmyownteardrop.xyz)
 
