@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>myTeardrop Mod Menu — Release 1.4.8_Jungle</title>
+
+  <!-- Tailwind CSS for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Fredoka for chunky, playful cartoon typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* Base typography and cartoon water background */
+    :root {
+      --td-outline: #0f172a;
+      --td-blue-light: #e0f7ff;
+      --td-blue-mid: #7dd3fc;
+      --td-blue-deep: #0ea5e9;
+      --td-green: #22c55e;
+      --td-green-dark: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Fredoka", sans-serif;
+      background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 48%, #0284c7 100%);
+      background-attachment: fixed;
+      color: var(--td-outline);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Thick dark cartoon outline text matching Mtd.webp logo style */
+    .cartoon-title {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      -webkit-text-stroke: 2.5px var(--td-outline);
+      paint-order: stroke fill;
+      text-shadow: 0 5px 0 var(--td-outline);
+    }
+
+    .cartoon-subtitle {
+      font-weight: 700;
+      -webkit-text-stroke: 1.5px var(--td-outline);
+      paint-order: stroke fill;
+      text-shadow: 0 3px 0 var(--td-outline);
+    }
+
+    /* Chunky outlined cartoon cards */
+    .cartoon-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 4px solid var(--td-outline);
+      border-radius: 1.75rem;
+      box-shadow: 0 8px 0 rgba(15, 23, 42, 0.25);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.2s ease;
+    }
+
+    .cartoon-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 14px 0 rgba(15, 23, 42, 0.22);
+    }
+
+    /* Bouncy download button wrapper */
+    .download-btn-link {
+      display: inline-block;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 0.18s ease;
+      filter: drop-shadow(0 8px 0 rgba(15, 23, 42, 0.3));
+    }
+
+    .download-btn-link:hover {
+      transform: translateY(-4px) scale(1.04);
+      filter: drop-shadow(0 12px 0 rgba(15, 23, 42, 0.28));
+    }
+
+    .download-btn-link:active {
+      transform: translateY(4px) scale(0.97);
+      filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.3));
+    }
+
+    /* Fallback button styling if Download_button_unused.webp is missing */
+    .fallback-download-btn {
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 55%, #16a34a 100%);
+      border: 5px solid var(--td-outline);
+      border-radius: 1.5rem;
+      box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.45),
+        0 8px 0 var(--td-green-dark);
+      color: #ffffff;
+      font-weight: 700;
+      -webkit-text-stroke: 2px var(--td-outline);
+      paint-order: stroke fill;
+      text-shadow: 0 3px 0 var(--td-outline);
+    }
+
+    /* Subtle floating logo animation */
+    @keyframes floatSlow {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    /* Rising water bubbles background */
+    .bubbles-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -120px;
+      border-radius: 9999px;
+      background: radial-gradient(
+        circle at 30% 30%,
+        rgba(255, 255, 255, 0.85),
+        rgba(224, 247, 255, 0.35) 55%,
+        rgba(14, 165, 233, 0.15) 100%
+      );
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      animation: rise linear infinite;
+    }
+
+    @keyframes rise {
+      0% {
+        transform: translateY(0) translateX(0) scale(1);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.75;
+      }
+      50% {
+        transform: translateY(-55vh) translateX(18px) scale(1.06);
+      }
+      90% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-120vh) translateX(-12px) scale(1.12);
+        opacity: 0;
+      }
+    }
+
+    /* Decorative wave divider at top of main content */
+    .wave-divider {
+      line-height: 0;
+      width: 100%;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- Animated Floating Bubbles Background -->
+  <div class="bubbles-layer" id="bubbles-layer" aria-hidden="true"></div>
+
+  <!-- Main Page Container -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- Top Mini Navigation Bar -->
+    <header class="w-full px-4 sm:px-6 pt-5 pb-2">
+      <nav class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+        <a
+          href="#"
+          class="inline-flex items-center gap-2 bg-white/90 border-[3px] border-slate-900 rounded-full px-4 py-1.5 shadow-[0_4px_0_rgba(15,23,42,0.2)] hover:scale-105 transition-transform"
+        >
+          <!-- Mini SVG Teardrop Icon -->
+          <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="currentColor" stroke="#0f172a" stroke-width="2">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+          </svg>
+          <span class="font-bold text-slate-900 text-sm sm:text-base">myTeardrop</span>
+        </a>
+
+        <a
+          href="https://github.com/Hector-scripter/myTeardrop.xyz_mod-menu"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 bg-slate-900 text-white border-[3px] border-slate-900 rounded-full px-4 py-1.5 text-sm font-semibold shadow-[0_4px_0_rgba(15,23,42,0.25)] hover:bg-slate-800 hover:-translate-y-0.5 transition-all"
+        >
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.69-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z" />
+          </svg>
+          <span>GitHub Downloads</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="flex-1 w-full">
+      <section class="max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-14 text-center">
+        <!-- myTeardrop Logo Image with clean fallback badge -->
+        <div class="animate-float mb-5 flex justify-center">
+          <img
+            id="mtd-logo-img"
+            src="Mtd.webp"
+            alt="myTeardrop Logo"
+            class="w-full max-w-[380px] sm:max-w-[460px] h-auto drop-shadow-[0_10px_0_rgba(15,23,42,0.2)]"
+            onerror="handleLogoFallback(this)"
+          />
+          <!-- Hidden SVG + Text Badge Fallback if Mtd.webp isn't in the folder -->
+          <div
+            id="mtd-logo-fallback"
+            class="hidden flex-col items-center justify-center px-6 py-4"
+          >
+            <svg class="w-20 h-20 mb-2 drop-shadow-[0_5px_0_#0f172a]" viewBox="0 0 64 64">
+              <path
+                d="M32 6 C32 6 12 28 12 42 C12 53 21 60 32 60 C43 60 52 53 52 42 C52 28 32 6 32 6 Z"
+                fill="#38bdf8"
+                stroke="#0f172a"
+                stroke-width="4"
+                stroke-linejoin="round"
+              />
+              <ellipse cx="25" cy="39" rx="2.5" ry="4" fill="#0f172a" />
+              <ellipse cx="39" cy="39" rx="2.5" ry="4" fill="#0f172a" />
+              <path d="M24 47 Q32 54 40 47" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+            <div class="cartoon-title text-5xl sm:text-6xl text-sky-300 leading-none">
+              <span class="text-white block text-3xl sm:text-4xl mb-1">my</span>
+              TEARDROP
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtitle -->
+        <h1 class="cartoon-subtitle text-2xl sm:text-4xl text-white mb-4">
+          Mod Menu — Release <span class="text-yellow-300">1.4.8_Jungle</span>
+        </h1>
+
+        <!-- Short friendly description -->
+        <p class="max-w-2xl mx-auto text-base sm:text-xl font-medium text-sky-50 bg-slate-900/20 border-2 border-white/40 rounded-2xl px-5 py-3 mb-9 backdrop-blur-sm">
+          A fun, custom mod menu built by <strong class="text-yellow-200">Hector-scripter</strong> for myTeardrop.xyz! Grab the latest release below, extract the zip, and jump right into the action.
+        </p>
+
+        <!-- Prominent Download Button -->
+        <div class="flex flex-col items-center gap-4">
+          <a
+            href="https://github.com/Hector-scripter/myTeardrop.xyz_mod-menu/releases/download/148Jungle/Mod.Menu.zip"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="download-btn-link"
+            aria-label="Download Mod Menu Zip"
+          >
+            <img
+              id="download-btn-img"
+              src="Download_button_unused.webp"
+              alt="Download Mod Menu"
+              class="w-[260px] sm:w-[320px] h-auto rounded-2xl"
+              onerror="handleDownloadBtnFallback(this)"
+            />
+            <!-- Hidden Styled Fallback Button if Download_button_unused.webp isn't in the folder -->
+            <span
+              id="download-btn-fallback"
+              class="hidden fallback-download-btn items-center justify-center gap-3 px-10 py-4 text-3xl sm:text-4xl"
+            >
+              <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor" stroke="#0f172a" stroke-width="2">
+                <path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              </svg>
+              Download
+            </span>
+          </a>
+
+          <!-- Version Badge & Direct Text Link -->
+          <div class="flex flex-wrap items-center justify-center gap-2 text-sm sm:text-base">
+            <span class="inline-flex items-center gap-1.5 bg-yellow-300 text-slate-900 font-bold border-[3px] border-slate-900 rounded-full px-3.5 py-1 shadow-[0_3px_0_rgba(15,23,42,0.25)]">
+              <span class="w-2.5 h-2.5 rounded-full bg-green-500 border border-slate-900"></span>
+              Latest Release: 1.4.8_Jungle (Mod.Menu.zip)
+            </span>
+            <a
+              href="https://github.com/Hector-scripter/myTeardrop.xyz_mod-menu/releases/download/148Jungle/Mod.Menu.zip"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-white underline decoration-2 underline-offset-4 hover:text-yellow-200 transition-colors"
+            >
+              Direct Download Link
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Decorative Wave Transition -->
+      <div class="wave-divider">
+        <svg viewBox="0 0 1440 90" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto block">
+          <path
+            d="M0 35C120 75 240 85 360 55C480 25 600 10 720 40C840 70 960 85 1080 50C1200 15 1320 15 1440 45V90H0V35Z"
+            fill="#e0f2fe"
+          />
+        </svg>
+      </div>
+
+      <!-- Lower Light-Blue Section -->
+      <div class="bg-[#e0f2fe] pb-16 pt-6">
+        <!-- Features / Highlights Grid -->
+        <section class="max-w-5xl mx-auto px-4 sm:px-6 mb-14">
+          <h2 class="cartoon-title text-3xl sm:text-4xl text-sky-400 text-center mb-8">
+            Mod Menu Features
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Feature Category 1: Coins & Level -->
+            <article class="cartoon-card p-6 flex flex-col">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-yellow-300 border-[3px] border-slate-900 flex items-center justify-center shadow-[0_3px_0_#0f172a]">
+                  <svg class="w-6 h-6 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v10M9.5 9.5a2.5 2.5 0 0 1 5 0c0 2-5 1.5-5 3.5a2.5 2.5 0 0 0 5 0" />
+                  </svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Coins &amp; Level</h3>
+              </div>
+              <ul class="space-y-2 text-slate-800 font-medium">
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Infinite coins</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Set coin amount</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Set level</span>
+                </li>
+              </ul>
+            </article>
+
+            <!-- Feature Category 2: Teardrop -->
+            <article class="cartoon-card p-6 flex flex-col">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-sky-300 border-[3px] border-slate-900 flex items-center justify-center shadow-[0_3px_0_#0f172a]">
+                  <svg class="w-6 h-6 text-slate-900" viewBox="0 0 24 24" fill="currentColor" stroke="#0f172a" stroke-width="1.5">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                  </svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Teardrop</h3>
+              </div>
+              <ul class="space-y-2 text-slate-800 font-medium">
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Max needs</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Drain needs</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Needs never drop</span>
+                </li>
+              </ul>
+            </article>
+
+            <!-- Feature Category 3: Unlocks -->
+            <article class="cartoon-card p-6 flex flex-col">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-pink-300 border-[3px] border-slate-900 flex items-center justify-center shadow-[0_3px_0_#0f172a]">
+                  <svg class="w-6 h-6 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                  </svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Unlocks</h3>
+              </div>
+              <ul class="space-y-2 text-slate-800 font-medium">
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-pink-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>All costumes</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-pink-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>All achievements</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-pink-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Fill fridge with selected item</span>
+                </li>
+              </ul>
+            </article>
+
+            <!-- Feature Category 4: Minigames -->
+            <article class="cartoon-card p-6 flex flex-col">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-green-300 border-[3px] border-slate-900 flex items-center justify-center shadow-[0_3px_0_#0f172a]">
+                  <svg class="w-6 h-6 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="6" y1="12" x2="10" y2="12" />
+                    <line x1="8" y1="10" x2="8" y2="14" />
+                    <line x1="15" y1="13" x2="15.01" y2="13" />
+                    <line x1="18" y1="11" x2="18.01" y2="11" />
+                    <rect x="2" y="6" width="20" height="12" rx="6" />
+                  </svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Minigames</h3>
+              </div>
+              <ul class="space-y-2 text-slate-800 font-medium">
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>God mode</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Fly (hold jump)</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Moon gravity</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-green-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Freeze face match timer</span>
+                </li>
+              </ul>
+            </article>
+
+            <!-- Feature Category 5: Save File -->
+            <article class="cartoon-card p-6 flex flex-col">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-purple-300 border-[3px] border-slate-900 flex items-center justify-center shadow-[0_3px_0_#0f172a]">
+                  <svg class="w-6 h-6 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                    <polyline points="17 21 17 13 7 13 7 21" />
+                    <polyline points="7 3 7 8 15 8" />
+                  </svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Save File</h3>
+              </div>
+              <ul class="space-y-2 text-slate-800 font-medium">
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Copy save</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Load save</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Wipe save</span>
+                </li>
+              </ul>
+            </article>
+
+            <!-- Feature Category 6: Other -->
+            <article class="cartoon-card p-6 flex flex-col">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 shrink-0 rounded-2xl bg-orange-300 border-[3px] border-slate-900 flex items-center justify-center shadow-[0_3px_0_#0f172a]">
+                  <svg class="w-6 h-6 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                  </svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900">Other</h3>
+              </div>
+              <ul class="space-y-2 text-slate-800 font-medium">
+                <li class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-orange-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Custom skins</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="w-2.5 h-2.5 mt-1.5 rounded-full bg-orange-400 border-2 border-slate-900 shrink-0"></span>
+                  <span>Popup maker (Message, Book, and achievement notification using the tennis ball icon)</span>
+                </li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- How to Install Section -->
+        <section class="max-w-4xl mx-auto px-4 sm:px-6">
+          <div class="cartoon-card p-6 sm:p-10 bg-white">
+            <h2 class="cartoon-title text-3xl sm:text-4xl text-green-400 text-center mb-8">
+              How to Install
+            </h2>
+
+            <ol class="space-y-5">
+              <!-- Step 1 -->
+              <li class="flex items-start gap-4 bg-sky-50 border-[3px] border-slate-900 rounded-2xl p-4 sm:p-5">
+                <span class="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-green-400 border-[3px] border-slate-900 text-slate-900 font-bold text-xl sm:text-2xl flex items-center justify-center shadow-[0_3px_0_#0f172a]">
+                  1
+                </span>
+                <div class="pt-0.5 sm:pt-1">
+                  <h3 class="text-lg sm:text-xl font-bold text-slate-900">Download the Zip</h3>
+                  <p class="text-slate-700 font-medium">
+                    Click the green <strong>Download</strong> button above to grab <code class="bg-white border border-slate-300 px-1.5 py-0.5 rounded font-bold text-slate-900">Mod.Menu.zip</code> from the <span class="font-bold text-sky-700">1.4.8_Jungle</span> GitHub release. (The GitHub repo is just for hosting the download!)
+                  </p>
+                </div>
+              </li>
+
+              <!-- Step 2 -->
+              <li class="flex items-start gap-4 bg-sky-50 border-[3px] border-slate-900 rounded-2xl p-4 sm:p-5">
+                <span class="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-sky-400 border-[3px] border-slate-900 text-slate-900 font-bold text-xl sm:text-2xl flex items-center justify-center shadow-[0_3px_0_#0f172a]">
+                  2
+                </span>
+                <div class="pt-0.5 sm:pt-1">
+                  <h3 class="text-lg sm:text-xl font-bold text-slate-900">Extract Mod.Menu.zip</h3>
+                  <p class="text-slate-700 font-medium">
+                    Unzip the downloaded <code class="bg-white border border-slate-300 px-1.5 py-0.5 rounded font-bold text-slate-900">Mod.Menu.zip</code> file into a folder on your device.
+                  </p>
+                </div>
+              </li>
+
+              <!-- Step 3 -->
+              <li class="flex items-start gap-4 bg-sky-50 border-[3px] border-slate-900 rounded-2xl p-4 sm:p-5">
+                <span class="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-yellow-300 border-[3px] border-slate-900 text-slate-900 font-bold text-xl sm:text-2xl flex items-center justify-center shadow-[0_3px_0_#0f172a]">
+                  3
+                </span>
+                <div class="pt-0.5 sm:pt-1">
+                  <h3 class="text-lg sm:text-xl font-bold text-slate-900">Open &amp; Enjoy!</h3>
+                  <p class="text-slate-700 font-medium">
+                    Follow the instructions inside the extracted folder to launch the mod menu and have fun!
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-sky-100 border-t-4 border-slate-950 py-8 px-4 sm:px-6 text-center">
+      <div class="max-w-4xl mx-auto flex flex-col items-center gap-3">
+        <p class="text-base sm:text-lg font-semibold">
+          Made with 💧 by
+          <a
+            href="https://github.com/Hector-scripter"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sky-300 hover:text-yellow-300 underline decoration-2 underline-offset-4 transition-colors"
+          >
+            Hector-scripter
+          </a>
+        </p>
+        <p class="text-sm text-sky-200/80">
+          Hosted on GitHub Pages •
+          <a
+            href="https://github.com/Hector-scripter/myTeardrop.xyz_mod-menu"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-white underline underline-offset-2 transition-colors"
+          >
+            Download Releases on GitHub
+          </a>
+          <span class="text-slate-400"> (repo is for downloads only)</span>
+        </p>
+        <p class="text-xs text-slate-400 mt-1">
+          Tip: Place <code class="text-slate-300">Mtd.webp</code> and <code class="text-slate-300">Download_button_unused.webp</code> in the same folder as <code class="text-slate-300">index.html</code> so GitHub Pages loads your custom graphics automatically!
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Minimal JavaScript for Image Fallbacks & Floating Bubbles -->
+  <script>
+    /**
+     * Shows the SVG/CSS logo badge if Mtd.webp fails to load.
+     */
+    function handleLogoFallback(imgElement) {
+      imgElement.style.display = "none";
+      const fallback = document.getElementById("mtd-logo-fallback");
+      if (fallback) {
+        fallback.classList.remove("hidden");
+        fallback.classList.add("flex");
+      }
+    }
+
+    /**
+     * Shows the styled cartoon CSS button if Download_button_unused.webp fails to load.
+     */
+    function handleDownloadBtnFallback(imgElement) {
+      imgElement.style.display = "none";
+      const fallback = document.getElementById("download-btn-fallback");
+      if (fallback) {
+        fallback.classList.remove("hidden");
+        fallback.classList.add("inline-flex");
+      }
+    }
+
+    /**
+     * Generates subtle floating cartoon bubbles across the background.
+     */
+    function createBubbles() {
+      const container = document.getElementById("bubbles-layer");
+      if (!container) return;
+
+      const bubbleCount = 16;
+      for (let i = 0; i < bubbleCount; i++) {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+
+        const size = Math.random() * 48 + 18; // 18px to 66px
+        const left = Math.random() * 100; // 0% to 100%
+        const duration = Math.random() * 10 + 9; // 9s to 19s
+        const delay = Math.random() * 12; // 0s to 12s
+
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${left}%`;
+        bubble.style.animationDuration = `${duration}s`;
+        bubble.style.animationDelay = `${delay}s`;
+
+        container.appendChild(bubble);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", createBubbles);
+  </script>
+</body>
+</html>
